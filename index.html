@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tennis Angle (G0205)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud" aria-label="Game status bar">
+      <div class="hud-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">TENNIS ANGLE</div>
+          <div class="brand-meta">G0205 &bull; SPORTS &bull; EASY</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-card">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">STREAK</span>
+          <span class="stat-value streak-value" id="hud-streak">0</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">LIVES</span>
+          <div class="lives-row" id="hud-lives" aria-label="Remaining lives"></div>
+        </div>
+
+        <div class="stat-card stat-level">
+          <div class="level-top">
+            <span class="stat-label" id="hud-level-name">LEVEL 1</span>
+            <span class="level-progress-text" id="hud-level-progress">0 / 6</span>
+          </div>
+          <div class="level-bar-track" aria-hidden="true">
+            <div class="level-bar-fill" id="hud-level-bar"></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">HIGH SCORE</span>
+          <span class="stat-value high-score-value" id="hud-highscore">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="icon-btn" id="btn-sound" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-pause" title="Pause (P / Esc)" aria-label="Pause Game">
+          <span>⏸</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-restart-hud" title="Quick Restart (R)" aria-label="Restart Match">
+          <span>↻</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-wrapper">
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="game-canvas" width="1120" height="640"></canvas>
+
+        <!-- Title Screen Overlay -->
+        <section class="overlay overlay-visible" id="overlay-title" aria-labelledby="title-heading">
+          <div class="modal-card modal-wide">
+            <div class="pill-badge">PROJECT G0205 &bull; SPORTS &bull; EASY</div>
+            <h1 id="title-heading" class="game-title">TENNIS ANGLE</h1>
+            <p class="game-subtitle">
+              Read the bounce trajectory, tilt your racket angle, and drive crisp returns across the net.
+            </p>
+
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-keys"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> / <span>Mouse X</span></div>
+                <div class="control-desc">Move across your court side</div>
+              </div>
+              <div class="control-item">
+                <div class="control-keys"><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> / <span>Mouse Y &amp; Wheel</span></div>
+                <div class="control-desc">Adjust racket tilt angle</div>
+              </div>
+              <div class="control-item">
+                <div class="control-keys"><kbd>Space</kbd> / <span>Left Click</span></div>
+                <div class="control-desc">Swing for power (or hold to deflect)</div>
+              </div>
+              <div class="control-item">
+                <div class="control-keys"><kbd>P</kbd> / <kbd>Esc</kbd> &bull; <kbd>R</kbd> &bull; <kbd>M</kbd></div>
+                <div class="control-desc">Pause &bull; Quick Restart &bull; Mute SFX</div>
+              </div>
+            </div>
+
+            <div class="title-footer">
+              <div class="best-pill">Local High Score: <strong id="title-highscore">0</strong></div>
+              <button type="button" class="primary-btn" id="btn-start">START MATCH</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section class="overlay" id="overlay-pause" aria-labelledby="pause-heading">
+          <div class="modal-card">
+            <div class="pill-badge">PAUSED</div>
+            <h2 id="pause-heading" class="modal-title">MATCH PAUSED</h2>
+            <p class="modal-subtitle">Catch your breath. Ready to step back onto the baseline?</p>
+            <div class="modal-actions">
+              <button type="button" class="primary-btn" id="btn-resume">Resume Match (P)</button>
+              <button type="button" class="secondary-btn" id="btn-pause-restart">Restart (R)</button>
+              <button type="button" class="ghost-btn" id="btn-pause-title">Title Screen</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Clear Overlay -->
+        <section class="overlay" id="overlay-level-clear" aria-labelledby="clear-heading">
+          <div class="modal-card">
+            <div class="pill-badge pill-success">SET COMPLETE</div>
+            <h2 id="clear-heading" class="modal-title">LEVEL <span id="clear-level-num">1</span> CLEAR!</h2>
+            <p class="modal-subtitle" id="clear-subtitle">Great bounce reads and clean returns.</p>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span class="summary-label">Level Bonus</span>
+                <span class="summary-value" id="clear-bonus">+250</span>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">Best Streak</span>
+                <span class="summary-value" id="clear-streak">0</span>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">Total Score</span>
+                <span class="summary-value" id="clear-score">0</span>
+              </div>
+            </div>
+
+            <p class="hint-note" id="clear-next-note"></p>
+
+            <div class="modal-actions">
+              <button type="button" class="primary-btn" id="btn-next-level">Next Level (Space)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section class="overlay" id="overlay-game-over" aria-labelledby="gameover-heading">
+          <div class="modal-card">
+            <div class="pill-badge pill-danger" id="gameover-badge">MATCH OVER</div>
+            <h2 id="gameover-heading" class="modal-title">GAME OVER</h2>
+            <p class="modal-subtitle" id="gameover-subtitle">Out of lives! Review the bounce angles and try again.</p>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span class="summary-label">Final Score</span>
+                <span class="summary-value" id="over-score">0</span>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">Level Reached</span>
+                <span class="summary-value" id="over-level">1</span>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">Best Streak</span>
+                <span class="summary-value" id="over-streak">0</span>
+              </div>
+            </div>
+
+            <div class="best-pill center-pill">High Score: <strong id="over-highscore">0</strong></div>
+
+            <div class="modal-actions">
+              <button type="button" class="primary-btn" id="btn-play-again">Play Again (R)</button>
+              <button type="button" class="secondary-btn" id="btn-over-title">Title Screen</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Controls Strip -->
+    <footer class="controls-bar">
+      <span><strong>Move:</strong> A / D, Arrows, or Mouse X</span>
+      <span>&bull;</span>
+      <span><strong>Racket Angle:</strong> W / S, Up / Down, Mouse Y, or Wheel</span>
+      <span>&bull;</span>
+      <span><strong>Swing:</strong> Space / Click</span>
+      <span>&bull;</span>
+      <span><strong>Pause:</strong> P / Esc</span>
+      <span>&bull;</span>
+      <span><strong>Restart:</strong> R</span>
+    </footer>
+  </div>
+
+  <!-- Modular scripts loaded in dependency order (file:// compatible) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/mathPhysics.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
